@@ -306,22 +306,77 @@ function prevHole(){
 
 function showSummary(){
 
-  const skins=calculateSkins();
-  const junkTotals=calculateJunk();
+  const skins = calculateSkins();
+  const junkTotals = calculateJunk();
 
-  let summary="<div style='font-size:16px;'>Final Summary</div><br>";
+  let html = "<div style='font-size:18px; text-align:center;'>Final Scorecard</div><br>";
 
+  // Build table
+  html += "<div style='overflow-x:auto;'>";
+  html += "<table style='width:100%; border-collapse:collapse; font-size:11px;'>";
+
+  // Header Row
+  html += "<tr><th>Hole</th>";
+  players.forEach(p => html += "<th>" + p.name + "</th>");
+  html += "</tr>";
+
+  // Holes 1-18
+  for(let h=0; h<18; h++){
+    html += "<tr>";
+    html += "<td style='text-align:center;'>" + (h+1) + "</td>";
+    players.forEach((p,i)=>{
+      html += "<td style='text-align:center;'>" + scores[h][i] + "</td>";
+    });
+    html += "</tr>";
+
+    // Add Out total after hole 9
+    if(h === 8){
+      html += "<tr style='font-weight:bold; background:#1e1e1e;'>";
+      html += "<td>Out</td>";
+      players.forEach((p,i)=>{
+        let out = 0;
+        for(let x=0; x<9; x++) out += scores[x][i];
+        html += "<td style='text-align:center;'>" + out + "</td>";
+      });
+      html += "</tr>";
+    }
+
+    // Add In total after hole 18
+    if(h === 17){
+      html += "<tr style='font-weight:bold; background:#1e1e1e;'>";
+      html += "<td>In</td>";
+      players.forEach((p,i)=>{
+        let inn = 0;
+        for(let x=9; x<18; x++) inn += scores[x][i];
+        html += "<td style='text-align:center;'>" + inn + "</td>";
+      });
+      html += "</tr>";
+    }
+  }
+
+  // Total Row
+  html += "<tr style='font-weight:bold; background:#333;'>";
+  html += "<td>Total</td>";
   players.forEach((p,i)=>{
-    summary+=p.name+
-      ": "+skins[i]+" skins | Junk $"+junkTotals[i]+"<br>";
+    let total = 0;
+    for(let x=0; x<18; x++) total += scores[x][i];
+    html += "<td style='text-align:center;'>" + total + "</td>";
   });
+  html += "</tr>";
 
-  document.getElementById("playersArea").innerHTML="";
-  document.getElementById("holeHeader").innerHTML="";
-  document.getElementById("holeResult").innerHTML=summary;
+  html += "</table></div><br>";
+
+  // Add skins + junk summary
+  html += "<div style='font-size:14px;'>";
+  players.forEach((p,i)=>{
+    html += p.name +
+      " — Skins: " + skins[i] +
+      " | Junk: $" + junkTotals[i] +
+      "<br>";
+  });
+  html += "</div>";
+
+  document.getElementById("playersArea").innerHTML = "";
+  document.getElementById("holeHeader").innerHTML = "";
+  document.getElementById("holeResult").innerHTML = html;
 }
-
-</script>
-
-</body>
-</html>
